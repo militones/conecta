@@ -1,6 +1,10 @@
 import { createClient } from '@supabase/supabase-js'
 
-const url = import.meta.env.VITE_SUPABASE_URL
+// Aceita a URL com ou sem "/rest/v1/" no final (o cliente precisa só da base).
+const url = (import.meta.env.VITE_SUPABASE_URL || '')
+  .trim()
+  .replace(/\/rest\/v1\/?$/, '')
+  .replace(/\/+$/, '')
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY
 
 export const supabaseConfigurado = Boolean(url && key)
