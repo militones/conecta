@@ -128,6 +128,8 @@ export async function sair(escopo: 'local' | 'global' | 'others' = 'local') {
   await supabase.auth.signOut({ scope: escopo })
   if (escopo !== 'others') {
     localStorage.removeItem(CHAVE_EMPRESA)
+    // Rascunhos de importação podem conter dados da empresa.
+    for (const k of Object.keys(localStorage)) if (k.startsWith('conecta.importacao.')) localStorage.removeItem(k)
     sessionStorage.clear()
   }
 }

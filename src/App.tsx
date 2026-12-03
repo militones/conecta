@@ -7,7 +7,11 @@ import { supabaseConfigurado } from './lib/supabase'
 import { Conta } from './pages/app/Conta'
 import { Empresa, NovaEmpresa } from './pages/app/Empresa'
 import { Equipe } from './pages/app/Equipe'
+import { Cotacao } from './pages/app/Cotacao'
+import { Cotacoes } from './pages/app/Cotacoes'
+import { Fornecedores } from './pages/app/Fornecedores'
 import { Painel } from './pages/app/Painel'
+import { Produtos } from './pages/app/Produtos'
 import { AceitarConvite, CHAVE_CONVITE } from './pages/publico/AceitarConvite'
 import { Cadastrar } from './pages/publico/Cadastrar'
 import { Privacidade, Termos } from './pages/publico/Documentos'
@@ -94,6 +98,10 @@ export default function App() {
               <Route path="/app/empresa/nova" element={<Protegido><NovaEmpresa /></Protegido>} />
               <Route path="/app/equipe" element={<Protegido><Equipe /></Protegido>} />
               <Route path="/app/conta" element={<Protegido><Conta /></Protegido>} />
+              <Route path="/app/cotacoes" element={<Protegido><Cotacoes /></Protegido>} />
+              <Route path="/app/cotacoes/:id" element={<Protegido><Cotacao /></Protegido>} />
+              <Route path="/app/produtos" element={<Protegido><Produtos /></Protegido>} />
+              <Route path="/app/fornecedores" element={<Protegido><Fornecedores /></Protegido>} />
               <Route path="/app/mapa-demo" element={<Protegido><MapaCompras /></Protegido>} />
             </>
           ) : (

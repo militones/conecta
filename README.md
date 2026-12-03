@@ -40,6 +40,24 @@ como backend. Regras de permissão rodam **no banco** (RLS + funções), nunca s
 | Exportar seleção em CSV (protegido contra injeção de fórmula) | Implementado |
 | Demonstração pública em `/#/demo` e no app em "Mapa (demo)" — **dados fictícios** | Implementado |
 
+## Situação — Etapa 3 (Cotação real: produtos, carteira, importação, três datas)
+
+| Item | Estado |
+|---|---|
+| Catálogo privado de produtos (descrição, marca, código, EAN/GTIN validado, categoria, unidade, embalagem de referência) | Implementado |
+| Duplicidade bloqueada no banco (mesmo EAN, mesmo código, mesma descrição + marca) | Implementado |
+| Carteira privada de fornecedores (representante, contato, categorias, marcas, mínimo, entrega, pagamento, favoritos) | Implementado — visível só a proprietário e compradores |
+| Importação CSV/Excel (.xlsx) e "colar do Excel": prévia, mapeamento de colunas, erro por linha, correção na tabela, rascunho preservado | Implementado (lido só no navegador; 5 MB / 2.000 linhas; proteção contra zip bomb; .xls antigo recusado) |
+| Correspondência com produtos já cadastrados (EAN, código, descrição + marca; "provável" só com aceite) | Implementado |
+| Cotação: número sequencial, filial, categoria, condições, observações, itens, regra de marca, destinatários da carteira | Implementado |
+| Três datas: prazo de resposta (obrigatório, com fuso), "preciso receber até" (opcional, muda/sai a qualquer momento), entrega prevista (do vendedor, Etapa 4) | Implementado |
+| Abrir cotação congela itens e destinatários; mudanças depois só com versão (quantidade com motivo, prorrogação, necessidade) | Implementado — conferido no servidor |
+| Duplicar/repetir e cancelar (com motivo depois de aberta) | Implementado |
+| Comprador restrito à filial só vê e cria cotações da própria filial | Implementado |
+| Testes de acesso cruzado da Etapa 3 (`supabase/tests/rls_cotacoes.sql`) | 43/43 aprovados no banco |
+| Convites com link aos vendedores, resposta mobile, notificações | Etapa 4 |
+| Importação de PDF, foto, áudio, leitor de código de barras | Fase posterior |
+
 ## Rodar no computador
 1. `npm install`
 2. Copie `.env.example` para `.env.local` e preencha.
@@ -51,8 +69,10 @@ Comandos: `npm test` (testes), `npm run typecheck`, `npm run lint`, `npm run bui
 As mudanças do banco ficam em `supabase/migrations/` e são aplicadas **em ordem, uma vez cada**:
 SQL Editor → cole o arquivo → Run.
 
-Depois, rode `supabase/tests/rls_fundacao.sql` no SQL Editor: todas as linhas devem sair com `ok = true`.
-O script cria usuários e empresas de teste e apaga tudo no final.
+Depois de cada migration, rode o teste correspondente em `supabase/tests/` (`rls_fundacao.sql`, `rls_cotacoes.sql`)
+no SQL Editor: todas as linhas devem sair com `ok = true`. Os scripts criam usuários e empresas de teste e apagam tudo no final.
+
+Dados de demonstração (opcionais, fictícios): `supabase/seed/demo_empresa.sql` e depois `supabase/seed/demo_cotacao.sql`.
 
 ## Configuração do Supabase (painel)
 - **Authentication → URL Configuration**

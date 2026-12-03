@@ -1,4 +1,4 @@
-import { Building2, Grid3x3, ChevronsLeft, ChevronsRight, LayoutDashboard, LogOut, UserCog, Users } from 'lucide-react'
+import { Building2, ChevronsLeft, ChevronsRight, ClipboardList, Grid3x3, LayoutDashboard, LogOut, Package, Truck, UserCog, Users } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { sair, useAuth } from '../auth/AuthProvider'
@@ -6,11 +6,14 @@ import { BotaoTema } from './BotaoTema'
 import { Logo } from './ui'
 
 const itens = [
-  { para: '/app', rotulo: 'Painel', icone: LayoutDashboard, fim: true },
-  { para: '/app/mapa-demo', rotulo: 'Mapa (demo)', icone: Grid3x3 },
-  { para: '/app/empresa', rotulo: 'Empresa', icone: Building2 },
-  { para: '/app/equipe', rotulo: 'Equipe', icone: Users },
-  { para: '/app/conta', rotulo: 'Minha conta', icone: UserCog },
+  { para: '/app', rotulo: 'Painel', icone: LayoutDashboard, fim: true, inferior: true },
+  { para: '/app/cotacoes', rotulo: 'Cotações', icone: ClipboardList, inferior: true },
+  { para: '/app/produtos', rotulo: 'Produtos', icone: Package, inferior: true },
+  { para: '/app/fornecedores', rotulo: 'Fornecedores', icone: Truck, inferior: true },
+  { para: '/app/mapa-demo', rotulo: 'Mapa (demo)', icone: Grid3x3, inferior: false },
+  { para: '/app/empresa', rotulo: 'Empresa', icone: Building2, inferior: false },
+  { para: '/app/equipe', rotulo: 'Equipe', icone: Users, inferior: false },
+  { para: '/app/conta', rotulo: 'Minha conta', icone: UserCog, inferior: true },
 ]
 const CHAVE_RECOLHIDO = 'conecta.menuRecolhido'
 
@@ -80,7 +83,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       <nav className="nav-inferior" aria-label="Menu principal">
-        {itens.map(({ para, rotulo, icone: Icone, fim }) => (
+        {itens.filter((i) => i.inferior).map(({ para, rotulo, icone: Icone, fim }) => (
           <NavLink key={para} to={para} end={fim}>
             <Icone size={22} aria-hidden="true" />
             <span>{rotulo}</span>
