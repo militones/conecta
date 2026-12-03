@@ -7,6 +7,9 @@ create table if not exists public.notas (
   criado_em timestamptz not null default now()
 );
 
+-- Permite que usuários logados usem a tabela (o RLS abaixo limita às próprias notas).
+grant select, insert, delete on public.notas to authenticated;
+
 -- RLS: sem isso, qualquer pessoa com a chave anon leria/apagaria tudo.
 alter table public.notas enable row level security;
 
