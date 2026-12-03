@@ -1,0 +1,11 @@
+﻿fornecedor_id;nome_ficticio;minimo_centavos;frete_centavos;entrega_prevista;pagamento
+1;Vendedor A;50000;2500;2026-12-04;28 dias
+2;Vendedor B;35000;2500;2026-12-05;28 dias
+3;Vendedor C;60000;0;2026-12-06;28/35 dias
+4;Vendedor D;50000;0;2026-12-07;28 dias
+5;Vendedor E;100000;5000;2026-12-08;28/35 dias
+6;Vendedor F;80000;0;2026-12-09;30 dias
+7;Vendedor G;50000;5000;2026-12-04;21 dias
+8;Vendedor H;100000;2500;2026-12-05;21 dias
+9;Vendedor I;35000;0;2026-12-06;30 dias
+10;Vendedor J;50000;0;2026-12-07;21 dias

@@ -1,4 +1,4 @@
-import { useEffect, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, type ReactNode } from 'react'
 import { HashRouter, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './auth/AuthProvider'
 import { AppShell } from './components/AppShell'
@@ -17,6 +17,10 @@ import { Landing } from './pages/publico/Landing'
 import { LayoutPublico } from './pages/publico/LayoutPublico'
 import { NovaSenha } from './pages/publico/NovaSenha'
 import { VerificarMfa } from './pages/publico/VerificarMfa'
+
+// Mapa + dados da demonstração carregados só quando usados.
+const MapaPreguicoso = lazy(() => import('./pages/mapa/MapaCompras').then((m) => ({ default: m.MapaCompras })))
+const MapaCompras = () => <Suspense fallback={<Carregando />}><MapaPreguicoso /></Suspense>
 
 /** Área logada: exige sessão e, se o usuário tiver MFA, o código validado. */
 function Protegido({ children }: { children: ReactNode }) {
@@ -76,6 +80,7 @@ export default function App() {
           <Route path="/" element={<Landing />} />
           <Route path="/termos" element={<Termos />} />
           <Route path="/privacidade" element={<Privacidade />} />
+          <Route path="/demo" element={<LayoutPublico><MapaCompras /></LayoutPublico>} />
           {supabaseConfigurado ? (
             <>
               <Route path="/entrar" element={<SoVisitante><Entrar /></SoVisitante>} />
@@ -89,6 +94,7 @@ export default function App() {
               <Route path="/app/empresa/nova" element={<Protegido><NovaEmpresa /></Protegido>} />
               <Route path="/app/equipe" element={<Protegido><Equipe /></Protegido>} />
               <Route path="/app/conta" element={<Protegido><Conta /></Protegido>} />
+              <Route path="/app/mapa-demo" element={<Protegido><MapaCompras /></Protegido>} />
             </>
           ) : (
             <Route path="*" element={<SemConfiguracao />} />

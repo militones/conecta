@@ -1,4 +1,4 @@
-import { Building2, ChevronsLeft, ChevronsRight, LayoutDashboard, LogOut, UserCog, Users } from 'lucide-react'
+import { Building2, Grid3x3, ChevronsLeft, ChevronsRight, LayoutDashboard, LogOut, UserCog, Users } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { sair, useAuth } from '../auth/AuthProvider'
@@ -7,6 +7,7 @@ import { Logo } from './ui'
 
 const itens = [
   { para: '/app', rotulo: 'Painel', icone: LayoutDashboard, fim: true },
+  { para: '/app/mapa-demo', rotulo: 'Mapa (demo)', icone: Grid3x3 },
   { para: '/app/empresa', rotulo: 'Empresa', icone: Building2 },
   { para: '/app/equipe', rotulo: 'Equipe', icone: Users },
   { para: '/app/conta', rotulo: 'Minha conta', icone: UserCog },

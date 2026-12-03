@@ -1,0 +1,51 @@
+﻿produto_id;descricao;quantidade_unidades;marca_regra
+1;Arroz 5 kg;240;livre
+2;Trigo 1 kg;180;livre
+3;Feijão 1 kg;60;livre
+4;Açúcar 5 kg;60;livre
+5;Óleo 900 ml;180;livre
+6;Leite 1 L;120;livre
+7;Café 500 g;120;livre
+8;Macarrão 500 g;240;livre
+9;Detergente 500 ml;60;livre
+10;Sabão em pó 1 kg;120;livre
+11;Sal 1 kg;60;livre
+12;Farinha de milho 1 kg;60;livre
+13;Aveia 500 g;180;livre
+14;Biscoito 400 g;240;livre
+15;Molho de tomate 300 g;60;livre
+16;Milho em conserva 170 g;60;livre
+17;Ervilha 170 g;120;livre
+18;Atum 170 g;120;livre
+19;Sardinha 125 g;240;livre
+20;Achocolatado 400 g;120;livre
+21;Leite em pó 400 g;180;livre
+22;Creme de leite 200 g;180;livre
+23;Leite condensado 395 g;180;livre
+24;Maionese 500 g;120;livre
+25;Ketchup 400 g;240;livre
+26;Mostarda 200 g;60;livre
+27;Vinagre 750 ml;60;livre
+28;Azeite 500 ml;60;livre
+29;Farofa 400 g;120;livre
+30;Polvilho 500 g;60;livre
+31;Amido 500 g;60;livre
+32;Gelatina 20 g;60;livre
+33;Papel higiênico 4 rolos;180;livre
+34;Papel toalha 2 rolos;60;livre
+35;Sabonete 90 g;120;livre
+36;Shampoo 350 ml;120;livre
+37;Condicionador 350 ml;240;livre
+38;Creme dental 90 g;120;livre
+39;Escova dental;180;livre
+40;Água sanitária 1 L;240;livre
+41;Desinfetante 2 L;60;livre
+42;Amaciante 2 L;240;livre
+43;Esponja;240;livre
+44;Limpador 500 ml;120;livre
+45;Saco de lixo 30 L;120;livre
+46;Suco 1 L;60;livre
+47;Refrigerante 2 L;180;livre
+48;Água 500 ml;180;livre
+49;Chá 20 sachês;60;livre
+50;Fermento 100 g;60;livre

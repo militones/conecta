@@ -87,9 +87,10 @@ export function Landing() {
       <section className="secao" aria-labelledby="demo">
         <h2 id="demo">Demonstração</h2>
         <p className="fraco">
-          Uma demonstração com dados fictícios (10 vendedores e 50 produtos), claramente identificada como tal, será
-          publicada junto com o mapa de compras.
+          Veja o mapa de compras e o simulador de estratégias com dados fictícios (10 vendedores e 50 produtos).
+          Não precisa de conta e nada gera pedido.
         </p>
+        <Link to="/demo" className="btn btn-sec">Abrir demonstração</Link>
       </section>
 
       <section className="secao" aria-labelledby="contato">

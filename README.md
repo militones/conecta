@@ -23,7 +23,22 @@ como backend. Regras de permissão rodam **no banco** (RLS + funções), nunca s
 | Testes de acesso cruzado entre empresas (RLS) | Script em `supabase/tests/` — rodar no Supabase |
 | Consulta oficial de CNPJ | **Pendente** (precisa de fonte autorizada) |
 | Envio de e-mails em volume (SMTP próprio) | **Pendente** (configuração no Supabase) |
-| Cotações, mapa de compras, motor de otimização | Próximas etapas |
+| Cotações reais, convites a vendedores, pedidos | Próximas etapas |
+
+## Situação — Etapa 2 (Motor + mapa de compras com dados fictícios)
+
+| Item | Estado |
+|---|---|
+| Motor de otimização exato (HiGHS/WASM em Web Worker): menores preços, otimizada, dentro do prazo, menos fornecedores, compra integral | Implementado |
+| Embalagem inteira, estoque, demanda exata, pedido mínimo, frete fixo, liberação de mínimo com validade | Implementado |
+| Status honestos: ótimo comprovado / viável sem prova / inviável comprovado / indeterminado / erro / cancelado | Implementado |
+| Validação independente em centavos de toda solução antes de poder aplicar | Implementado |
+| Testes: casos A–G da especificação + 150 instâncias contra força bruta + dados da demo | Implementado (`npm test`) |
+| Mapa de compras (cabeçalho e 1ª coluna fixos, menor preço, seleção, painel de detalhe, rodapé por fornecedor, resumo fixo) | Implementado |
+| "Preciso receber até" opcional (só sinaliza e recalcula; mantém a seleção) | Implementado |
+| Simulador com "Aplicar ao mapa" (nunca cria pedido); economia só contra compra integral viável | Implementado |
+| Exportar seleção em CSV (protegido contra injeção de fórmula) | Implementado |
+| Demonstração pública em `/#/demo` e no app em "Mapa (demo)" — **dados fictícios** | Implementado |
 
 ## Rodar no computador
 1. `npm install`
