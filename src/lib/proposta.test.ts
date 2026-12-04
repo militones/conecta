@@ -65,6 +65,8 @@ describe('montarEnvio', () => {
     const c = convite()
     const r = rascunhoInicial(c)
     r.entrega = '2026-12-07'
+    r.pedido_minimo = '500'
+    r.frete = '0'
     r.itens.i1 = { ...r.itens.i1!, disponivel: true, preco: '150,00', estoque: '1.200' }
     r.itens.i2 = { ...r.itens.i2!, disponivel: false }
     return { c, r }
@@ -72,10 +74,9 @@ describe('montarEnvio', () => {
 
   it('monta o envio em centavos e inteiros', () => {
     const { c, r } = preencher()
-    r.pedido_minimo = '500'
     const { erros, dados } = montarEnvio(c, r, HOJE)
     expect(erros).toEqual({ geral: [], itens: {} })
-    expect(dados).toMatchObject({ cotacao_versao: 3, vendedor_nome: 'João', pedido_minimo_centavos: 50000, frete_centavos: null, entrega_prevista: '2026-12-07' })
+    expect(dados).toMatchObject({ cotacao_versao: 3, vendedor_nome: 'João', pedido_minimo_centavos: 50000, frete_centavos: 0, entrega_prevista: '2026-12-07' })
     expect(dados!.itens).toEqual([
       { item_id: 'i1', disponivel: true, marca: 'Marca X', unidades_por_embalagem: 6, preco_embalagem_centavos: 15000, estoque_unidades: 1200, entrega_prevista: null, observacao: null },
       { item_id: 'i2', disponivel: false, marca: null, unidades_por_embalagem: null, preco_embalagem_centavos: null, estoque_unidades: null, entrega_prevista: null, observacao: null },
@@ -105,7 +106,7 @@ describe('montarEnvio', () => {
     const e = erros.itens.i1!.join(' ')
     expect(e).toMatch(/Unidades por embalagem/)
     expect(e).toMatch(/Preço/)
-    expect(e).toMatch(/Estoque/)
+    expect(e).toMatch(/consegue entregar/)
     expect(e).toMatch(/passado/)
     expect(e).toMatch(/Marca obrigatória: Marca X, Marca Y/)
   })
@@ -114,6 +115,19 @@ describe('montarEnvio', () => {
     const { c, r } = preencher()
     r.itens.i1!.marca = ' marca y '
     expect(montarEnvio(c, r, HOJE).erros.itens).toEqual({})
+  })
+
+  it('exige mínimo e frete (0 vale) e quantidade disponível', () => {
+    const { c, r } = preencher()
+    r.pedido_minimo = ''
+    r.frete = ''
+    r.itens.i1!.estoque = ''
+    const { erros } = montarEnvio(c, r, HOJE)
+    expect(erros.geral.join(' ')).toMatch(/pedido mínimo \(0 se não houver\)/)
+    expect(erros.geral.join(' ')).toMatch(/frete \(0 se for grátis\)/)
+    expect(erros.itens.i1!.join(' ')).toMatch(/consegue entregar/)
+    r.itens.i1!.estoque = '3'
+    expect(montarEnvio(c, r, HOJE).erros.itens.i1!.join(' ')).toMatch(/pelo menos uma embalagem/)
   })
 
   it('exige nome e pelo menos um item respondido', () => {

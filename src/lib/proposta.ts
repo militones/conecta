@@ -176,10 +176,14 @@ export function montarEnvio(c: Convite, r: Rascunho, hoje: string): { erros: Err
   if (nome.length < 2) erros.geral.push('Informe seu nome.')
   else if (nome.length > 120) erros.geral.push('Nome muito longo.')
 
+  // Mínimo e frete são obrigatórios (0 vale): sem eles o comprador não consegue
+  // calcular o custo do pedido, e a proposta fica fora do cálculo automático.
   const minimo = reaisParaCentavos(r.pedido_minimo)
-  if (Number.isNaN(minimo)) erros.geral.push('Pedido mínimo inválido (use 1.234,56).')
+  if (minimo == null) erros.geral.push('Informe o pedido mínimo (0 se não houver).')
+  else if (Number.isNaN(minimo)) erros.geral.push('Pedido mínimo inválido (use 1.234,56).')
   const frete = reaisParaCentavos(r.frete)
-  if (Number.isNaN(frete)) erros.geral.push('Frete inválido (use 1.234,56).')
+  if (frete == null) erros.geral.push('Informe o frete (0 se for grátis).')
+  else if (Number.isNaN(frete)) erros.geral.push('Frete inválido (use 1.234,56).')
   if (r.pagamento.trim().length > 120) erros.geral.push('Condição de pagamento: máximo de 120 caracteres.')
   if (r.observacoes.trim().length > 1000) erros.geral.push('Observações: máximo de 1000 caracteres.')
 
@@ -211,9 +215,11 @@ export function montarEnvio(c: Convite, r: Rascunho, hoje: string): { erros: Err
         preco = null
       }
       estoque = inteiroOuVazio(x.estoque)
-      if (Number.isNaN(estoque)) {
-        e.push('Estoque: número inteiro (ou deixe vazio se não souber).')
+      if (estoque == null || Number.isNaN(estoque)) {
+        e.push('Informe quanto consegue entregar (número inteiro; pode ser a quantidade pedida).')
         estoque = null
+      } else if (emb && estoque < emb) {
+        e.push('A quantidade disponível precisa dar pelo menos uma embalagem.')
       }
       entrega = x.entrega || null
       if (entrega && entrega < hoje) e.push('A entrega do item não pode estar no passado.')

@@ -1,5 +1,5 @@
 import { AlertTriangle, Check, Clock, Download, Play, Search, Square, Star, X } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Aviso } from '../../components/ui'
 import { snapshotDemo } from '../../demo/dados'
 import { elegivel, entregaDe, indexar, precoUnitario } from '../../motor/elegibilidade'
@@ -9,11 +9,10 @@ import { validar } from '../../motor/validador'
 import { brl, brlUnit, celulaCsv, dataCurta, pct } from './formatos'
 
 const ESTRATEGIAS: Estrategia[] = ['menores_precos', 'otimizada', 'dentro_prazo', 'menos_fornecedores', 'integral']
-const CHAVE_RASCUNHO = 'conecta.demo.rascunho'
 
-function lerRascunho(): Alocacao {
+function lerRascunho(chave: string): Alocacao {
   try {
-    const v = JSON.parse(localStorage.getItem(CHAVE_RASCUNHO) ?? '{}') as unknown
+    const v = JSON.parse(localStorage.getItem(chave) ?? '{}') as unknown
     if (v && typeof v === 'object') {
       return Object.fromEntries(Object.entries(v).filter(([, n]) => Number.isInteger(n) && (n as number) > 0)) as Alocacao
     }
@@ -30,11 +29,57 @@ const SITUACAO: Record<string, { rotulo: string; classe: string }> = {
   incompleto: { rotulo: 'Condições incompletas', classe: 'selo selo-erro' },
 }
 
+/** Demonstração pública com dados fictícios (nada aqui gera pedido). */
 export function MapaCompras() {
-  const [prazo, setPrazo] = useState('')
-  const snap = useMemo(() => snapshotDemo(prazo || null), [prazo])
+  return (
+    <MapaBase
+      snapPara={snapshotDemo}
+      prazoInicial=""
+      chaveRascunho="conecta.demo.rascunho"
+      nomeArquivo="selecao-demonstracao.csv"
+      responderAte="05/12/2026 18:00 (encerrado na demonstração)"
+      cabecalho={
+        <>
+          <p className="fraco pequeno" style={{ margin: 0 }}>Cotações / Demonstração</p>
+          <h1>Abastecimento semanal <span className="selo selo-alerta">dados fictícios</span></h1>
+          <p className="fraco" style={{ margin: 0 }}>10 de 10 vendedores responderam · 50 produtos · 500 propostas</p>
+        </>
+      }
+      aviso={
+        <Aviso tipo="info">
+          Demonstração com os dados fictícios do pacote do projeto. A seleção fica salva só neste navegador e{' '}
+          <strong>nada aqui gera pedido</strong>.
+        </Aviso>
+      }
+    />
+  )
+}
+
+export type AcoesMapa = { aloc: Alocacao; v: Validacao; snap: Snapshot; limpar: () => void }
+
+type MapaProps = {
+  /** Monta o snapshot para um "preciso receber até" (precisa ser estável: useCallback). */
+  snapPara: (prazo: string | null) => Snapshot
+  prazoInicial: string
+  chaveRascunho: string
+  nomeArquivo: string
+  responderAte: string
+  cabecalho: ReactNode
+  aviso?: ReactNode
+  /** Botões extras no resumo fixo (ex.: emitir pedidos). */
+  acoes?: (a: AcoesMapa) => ReactNode
+}
+
+export function MapaBase({ snapPara, prazoInicial, chaveRascunho, nomeArquivo, responderAte, cabecalho, aviso: avisoTopo, acoes }: MapaProps) {
+  const [prazo, setPrazo] = useState(prazoInicial)
+  const snap = useMemo(() => snapPara(prazo || null), [snapPara, prazo])
   const idx = useMemo(() => indexar(snap), [snap])
-  const [aloc, setAloc] = useState<Alocacao>(lerRascunho)
+  const [alocBruta, setAloc] = useState<Alocacao>(() => lerRascunho(chaveRascunho))
+  // Seleção de uma versão anterior (proposta atualizada, item já pedido) não sobrevive.
+  const aloc = useMemo(
+    () => Object.fromEntries(Object.entries(alocBruta).filter(([id]) => idx.ofertas.has(id))) as Alocacao,
+    [alocBruta, idx],
+  )
   const v = useMemo(() => validar(snap, aloc), [snap, aloc])
   const { estado, executar, cancelar } = useMotor(snap.versao)
   const [filtro, setFiltro] = useState('')
@@ -42,10 +87,14 @@ export function MapaCompras() {
   const [verPendencias, setVerPendencias] = useState(false)
   const [aviso, setAviso] = useState('')
 
-  // Rascunho local (dados fictícios; nada sensível).
+  // Rascunho da seleção neste navegador.
   useEffect(() => {
-    localStorage.setItem(CHAVE_RASCUNHO, JSON.stringify(aloc))
-  }, [aloc])
+    try {
+      localStorage.setItem(chaveRascunho, JSON.stringify(aloc))
+    } catch {
+      /* armazenamento indisponível */
+    }
+  }, [aloc, chaveRascunho])
 
   // Recalcula os cenários quando a versão (prazo) muda. Nunca altera a seleção.
   useEffect(() => {
@@ -96,7 +145,7 @@ export function MapaCompras() {
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
     const a = document.createElement('a')
     a.href = url
-    a.download = 'selecao-demonstracao.csv'
+    a.download = nomeArquivo
     a.click()
     URL.revokeObjectURL(url)
   }
@@ -106,11 +155,7 @@ export function MapaCompras() {
   return (
     <div className="mapa-pagina">
       <div className="pagina-cab">
-        <div>
-          <p className="fraco pequeno" style={{ margin: 0 }}>Cotações / Demonstração</p>
-          <h1>Abastecimento semanal <span className="selo selo-alerta">dados fictícios</span></h1>
-          <p className="fraco" style={{ margin: 0 }}>10 de 10 vendedores responderam · 50 produtos · 500 propostas</p>
-        </div>
+        <div>{cabecalho}</div>
         <div className="linha">
           <button className="btn btn-sec" onClick={exportar} disabled={!Object.keys(aloc).length}>
             <Download size={18} aria-hidden="true" /> Exportar seleção (CSV)
@@ -118,16 +163,13 @@ export function MapaCompras() {
         </div>
       </div>
 
-      <Aviso tipo="info">
-        Demonstração com os dados fictícios do pacote do projeto. A seleção fica salva só neste navegador e{' '}
-        <strong>nada aqui gera pedido</strong>. O fechamento chega numa etapa futura.
-      </Aviso>
+      {avisoTopo}
 
       <section className="cartao" aria-labelledby="t-datas">
         <div className="linha" style={{ alignItems: 'flex-end', gap: '1.5rem' }}>
           <div>
             <span className="rotulo">Responder até</span>
-            <div className="fraco">05/12/2026 18:00 (encerrado na demonstração)</div>
+            <div className="fraco">{responderAte}</div>
           </div>
           <div className="campo" style={{ margin: 0 }}>
             <label htmlFor="prazo" id="t-datas">Preciso receber até (opcional)</label>
@@ -219,7 +261,7 @@ export function MapaCompras() {
                             aria-label={`${item.descricao}, ${g.fornecedor}: ${brlUnit(u)} por unidade${menor ? ', menor preço' : ''}${qtd ? `, selecionado ${qtd} embalagens` : ''}`}
                           >
                             <span className="cel-preco">{brlUnit(u)}<span className="fraco">/un</span></span>
-                            <span className="cel-emb">{o.unidadesPorEmbalagem === 1 ? 'unidade' : `cx ${o.unidadesPorEmbalagem}`} · est. {o.estoqueUnidades}</span>
+                            <span className="cel-emb">{o.unidadesPorEmbalagem === 1 ? 'unidade' : `cx ${o.unidadesPorEmbalagem}`} · est. {o.estoqueUnidades ?? '?'}</span>
                             <span className="cel-sinais">
                               {menor && <span className="sinal-ok"><Star size={11} aria-hidden="true" /> menor</span>}
                               {tarde && <span className="sinal-alerta"><Clock size={11} aria-hidden="true" /> tarde</span>}
@@ -279,6 +321,7 @@ export function MapaCompras() {
         <div className="linha" style={{ marginLeft: 'auto' }}>
           <button className="btn btn-sec" onClick={() => setVerPendencias((x) => !x)} aria-expanded={verPendencias}>Revisar</button>
           <button className="btn btn-sec" disabled={!Object.keys(aloc).length} onClick={() => { if (window.confirm('Limpar toda a seleção?')) setAloc({}) }}>Limpar</button>
+          {acoes?.({ aloc, v, snap, limpar: () => setAloc({}) })}
         </div>
         {verPendencias && (
           <div className="pendencias">

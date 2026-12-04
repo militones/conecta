@@ -12,6 +12,7 @@ import {
 } from '../../lib/proposta'
 import { supabase } from '../../lib/supabase'
 import { LayoutPublico } from './LayoutPublico'
+import { PedidosVendedor } from './PedidosVendedor'
 
 type Guardado = { versaoCotacao: number; salvoEm: string; rascunho: Rascunho }
 
@@ -201,6 +202,8 @@ function Formulario({ conv, r, setR, token, recuperado, recarregar }: FormProps)
         </p>
       </section>
 
+      <PedidosVendedor token={token} fuso={c.fuso} nomePadrao={r.vendedor_nome} />
+
       {erroEnvio && <Aviso tipo="erro">{erroEnvio}</Aviso>}
       {ok && <Aviso tipo="sucesso">{ok}</Aviso>}
       {recuperado && aberta && <Aviso tipo="info">Recuperamos o que você tinha digitado neste aparelho e ainda não enviou.</Aviso>}
@@ -284,13 +287,13 @@ function Formulario({ conv, r, setR, token, recuperado, recarregar }: FormProps)
             </div>
             <div className="campo">
               <label htmlFor="v-min">Pedido mínimo (R$)</label>
-              <input id="v-min" inputMode="decimal" placeholder="vazio = não informado" value={r.pedido_minimo} onChange={(e) => alterar('pedido_minimo', e.target.value)} />
-              <span className="ajuda">Valor da mercadoria, sem frete. Escreva 0 se não houver mínimo.</span>
+              <input id="v-min" inputMode="decimal" placeholder="0 = sem mínimo" value={r.pedido_minimo} onChange={(e) => alterar('pedido_minimo', e.target.value)} />
+              <span className="ajuda">Valor da mercadoria, sem frete.</span>
             </div>
             <div className="campo">
               <label htmlFor="v-frete">Frete (R$)</label>
               <input id="v-frete" inputMode="decimal" placeholder="0 = frete grátis" value={r.frete} onChange={(e) => alterar('frete', e.target.value)} />
-              <span className="ajuda">Vazio = não informado (o comprador verá como pendente).</span>
+              <span className="ajuda">Valor cobrado por pedido.</span>
             </div>
             <div className="campo">
               <label htmlFor="v-entrega">Data prevista de entrega</label>
@@ -408,8 +411,12 @@ function ItemVendedor({ i, x, erros, hoje, alterar }: { i: ItemConvite; x: Rascu
             <input id={`${id}-preco`} inputMode="decimal" placeholder="0,00" value={x.preco} onChange={(e) => alterar({ preco: e.target.value })} />
           </div>
           <div className="campo">
-            <label htmlFor={`${id}-est`}>Estoque ({rotuloUnidade(i.unidade)})</label>
-            <input id={`${id}-est`} inputMode="numeric" placeholder="vazio = não sei" value={x.estoque} onChange={(e) => alterar({ estoque: e.target.value })} />
+            <label htmlFor={`${id}-est`}>Consigo entregar ({rotuloUnidade(i.unidade)})</label>
+            <div className="linha" style={{ flexWrap: 'nowrap', gap: 6 }}>
+              <input id={`${id}-est`} inputMode="numeric" value={x.estoque} onChange={(e) => alterar({ estoque: e.target.value })} />
+              <button type="button" className="btn btn-sec" style={{ whiteSpace: 'nowrap', padding: '0 10px' }} onClick={() => alterar({ estoque: String(i.quantidade) })}
+                aria-label={`Preencher com a quantidade pedida (${i.quantidade})`}>= pedido</button>
+            </div>
           </div>
           {calcula && (
             <p className="pequeno calculo">

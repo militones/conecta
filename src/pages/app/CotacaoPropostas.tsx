@@ -1,5 +1,6 @@
-import { AlertTriangle, Ban, Copy, Link2, Mail, MessageCircle, RefreshCw } from 'lucide-react'
+import { AlertTriangle, Ban, Copy, Grid3x3, Link2, Mail, MessageCircle, RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Aviso } from '../../components/ui'
 import { rotuloUnidade } from '../../lib/catalogo'
 import { brl } from '../../lib/dinheiro'
@@ -66,7 +67,7 @@ export function ConvitesPropostas({ c, itens, carteira, dest, pode, comprador }:
     }
   }, [carregar, c.versao])
 
-  const aceita = ['aberta', 'recebendo'].includes(c.status) && !!c.responder_ate && new Date(c.responder_ate) > new Date()
+  const aceita = ['aberta', 'recebendo', 'parcialmente_fechada'].includes(c.status) && !!c.responder_ate && new Date(c.responder_ate) > new Date()
   const destinatarios = carteira.filter((f) => dest.has(f.id))
   const prazo = formatarNoFuso(c.responder_ate, c.fuso)
 
@@ -198,7 +199,10 @@ function Comparativo({ c, itens, propostas, pItens, carteira }: { c: CotBase; it
 
   return (
     <section className="cartao" aria-labelledby="t-comp">
-      <h2 id="t-comp">Propostas recebidas ({propostas.length})</h2>
+      <div className="cartao-cab">
+        <h2 id="t-comp">Propostas recebidas ({propostas.length})</h2>
+        <Link className="btn" to={`/app/cotacoes/${c.id}/mapa`}><Grid3x3 size={18} aria-hidden="true" /> Abrir mapa de compras</Link>
+      </div>
       <p className="fraco pequeno">
         Preço por unidade de cada vendedor; o menor de cada linha fica em destaque. Menor preço unitário nem sempre é a compra mais barata:
         pedido mínimo, frete e embalagens mudam o total.

@@ -26,6 +26,8 @@ import { VerificarMfa } from './pages/publico/VerificarMfa'
 // Mapa + dados da demonstração carregados só quando usados.
 const MapaPreguicoso = lazy(() => import('./pages/mapa/MapaCompras').then((m) => ({ default: m.MapaCompras })))
 const MapaCompras = () => <Suspense fallback={<Carregando />}><MapaPreguicoso /></Suspense>
+const MapaCotacaoPreguicoso = lazy(() => import('./pages/app/MapaCotacao').then((m) => ({ default: m.MapaCotacao })))
+const MapaCotacao = () => <Suspense fallback={<Carregando />}><MapaCotacaoPreguicoso /></Suspense>
 
 /** Área logada: exige sessão e, se o usuário tiver MFA, o código validado. */
 function Protegido({ children }: { children: ReactNode }) {
@@ -102,6 +104,7 @@ export default function App() {
               <Route path="/app/conta" element={<Protegido><Conta /></Protegido>} />
               <Route path="/app/cotacoes" element={<Protegido><Cotacoes /></Protegido>} />
               <Route path="/app/cotacoes/:id" element={<Protegido><Cotacao /></Protegido>} />
+              <Route path="/app/cotacoes/:id/mapa" element={<Protegido><MapaCotacao /></Protegido>} />
               <Route path="/app/produtos" element={<Protegido><Produtos /></Protegido>} />
               <Route path="/app/fornecedores" element={<Protegido><Fornecedores /></Protegido>} />
               <Route path="/app/mapa-demo" element={<Protegido><MapaCompras /></Protegido>} />

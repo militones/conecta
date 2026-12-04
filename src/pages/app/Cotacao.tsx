@@ -1,6 +1,6 @@
 import { AlertTriangle, CalendarClock, Check, Copy, FileUp, History, Plus, Search, Send, Trash2, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { Importador } from '../../components/Importador'
 import { Aviso, Carregando } from '../../components/ui'
 import { CATEGORIAS, EM_ANDAMENTO, FUSOS, REGRAS_MARCA, rotuloCategoria, rotuloUnidade } from '../../lib/catalogo'
@@ -9,6 +9,7 @@ import { mensagemErro } from '../../lib/erros'
 import { dataBr, formatarNoFuso, hojeNoFuso, localParaUtc, utcParaLocal } from '../../lib/fuso'
 import { corresponder, type LinhaValidada, type ProdutoExistente } from '../../lib/importacao/mapeamento'
 import { supabase } from '../../lib/supabase'
+import { PedidosCotacao } from './CotacaoPedidos'
 import { ConvitesPropostas } from './CotacaoPropostas'
 import { SeloStatus } from './Cotacoes'
 import type { Fornecedor } from './Fornecedores'
@@ -30,6 +31,7 @@ export function Cotacao() {
   const { id = '' } = useParams()
   const { emp, pode } = usePodeComprar()
   const navegar = useNavigate()
+  const local = useLocation()
   const [c, setC] = useState<Cot | null>(null)
   const [naoEncontrada, setNaoEncontrada] = useState(false)
   const [itens, setItens] = useState<Item[]>([])
@@ -38,7 +40,8 @@ export function Cotacao() {
   const [versoes, setVersoes] = useState<Versao[]>([])
   const [filiais, setFiliais] = useState<Filial[]>([])
   const [erro, setErro] = useState('')
-  const [ok, setOk] = useState('')
+  // Mensagem vinda de outra tela (ex.: pedidos emitidos no mapa).
+  const [ok, setOk] = useState(() => (local.state as { ok?: string } | null)?.ok ?? '')
   const [importando, setImportando] = useState(false)
 
   const carregar = useCallback(async () => {
@@ -155,7 +158,11 @@ export function Cotacao() {
       <Itens c={c} itens={itens} editavel={editavel} andamento={andamento && pode} executar={executar} onImportar={() => setImportando(true)} />
       <Destinatarios c={c} carteira={carteira} dest={dest} editavel={editavel} executar={executar} />
       {!rascunho && (
-        <ConvitesPropostas c={c} itens={itens} carteira={carteira} dest={dest} pode={pode} comprador={emp?.nome_fantasia || emp?.razao_social || 'Comprador'} />
+        <>
+          <ConvitesPropostas c={c} itens={itens} carteira={carteira} dest={dest} pode={pode} comprador={emp?.nome_fantasia || emp?.razao_social || 'Comprador'} />
+          <PedidosCotacao cotacaoId={c.id} numero={c.numero} fuso={c.fuso} carteira={carteira} pode={pode} versao={c.versao}
+            comprador={emp?.nome_fantasia || emp?.razao_social || 'Comprador'} onMudou={carregar} />
+        </>
       )}
 
       {editavel && (

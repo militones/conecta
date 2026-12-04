@@ -76,7 +76,22 @@ como backend. Regras de permissão rodam **no banco** (RLS + funções), nunca s
 | Comprador: situação de cada link (abriu? quantas vezes?), situação da proposta, comparativo de preço por unidade com mínimo, frete, pagamento, entrega e validade | Implementado |
 | Avisos no sino (vendedor abriu, enviou, atualizou, recusou) para proprietários e compradores da filial | Implementado — atualiza a cada minuto |
 | Testes de acesso da Etapa 4 (`supabase/tests/rls_propostas.sql`) | Script pronto — **rodar no Supabase** |
-| Mapa de compras com as propostas reais e pedidos | Próxima etapa |
+
+## Situação — Etapa 5 (Mapa real e pedidos)
+
+| Item | Estado |
+|---|---|
+| Mapa de compras da cotação com as propostas reais (mesmo mapa, simulador e motor exato da Etapa 2) | Implementado |
+| Itens já pedidos saem do mapa; seleção de versão antiga de proposta é descartada | Implementado |
+| Validade da proposta vale até o fim do dia no fuso da cotação; marca obrigatória sem diferenciar maiúsculas | Implementado |
+| Vendedor passa a informar obrigatoriamente mínimo e frete (0 vale) e quanto consegue entregar | Implementado — sem isso a proposta ficava fora do cálculo |
+| "Emitir pedidos": um pedido por fornecedor; o navegador manda só item, fornecedor e embalagens | Implementado |
+| Servidor relê preço, embalagem, estoque, marca, validade, mínimo e frete da proposta e recalcula os totais | Implementado — preço enviado pelo navegador é ignorado |
+| Nunca passa da necessidade (somando pedidos anteriores); acima do estoque ou abaixo do mínimo é recusado | Implementado |
+| Fechamento parcial: cotação "parcialmente fechada"; tudo coberto: "concluída"; recusa/cancelamento devolvem itens | Implementado |
+| Vendedor vê só o próprio pedido no mesmo link e confirma (com data de entrega) ou recusa | Implementado |
+| Comprador: lista de pedidos, aviso por WhatsApp, CSV por pedido, cancelamento com motivo; avisos no sino | Implementado |
+| Testes de acesso da Etapa 5 (`supabase/tests/rls_pedidos.sql`) | Script pronto — **rodar no Supabase** |
 
 ## Rodar no computador
 1. `npm install`
@@ -89,7 +104,7 @@ Comandos: `npm test` (testes), `npm run typecheck`, `npm run lint`, `npm run bui
 As mudanças do banco ficam em `supabase/migrations/` e são aplicadas **em ordem, uma vez cada**:
 SQL Editor → cole o arquivo → Run.
 
-Depois de cada migration, rode o teste correspondente em `supabase/tests/` (`rls_fundacao.sql`, `rls_cotacoes.sql`, `rls_propostas.sql`)
+Depois de cada migration, rode o teste correspondente em `supabase/tests/` (`rls_fundacao.sql`, `rls_cotacoes.sql`, `rls_propostas.sql`, `rls_pedidos.sql`)
 no SQL Editor: todas as linhas devem sair com `ok = true`. Os scripts criam usuários e empresas de teste e apagam tudo no final.
 
 Dados de demonstração (opcionais, fictícios): `supabase/seed/demo_empresa.sql` e depois `supabase/seed/demo_cotacao.sql`.

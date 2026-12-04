@@ -59,8 +59,11 @@ describe('página do vendedor', () => {
     await u.click(within(arroz).getByRole('button', { name: 'Tenho' }))
     await u.type(within(arroz).getByLabelText('Preço da embalagem (R$)'), '150,00')
     expect(within(arroz).getByText(/40 embalagens/)).toBeInTheDocument()
+    await u.click(within(arroz).getByRole('button', { name: /Preencher com a quantidade pedida/ }))
     const feijao = screen.getByRole('listitem', { name: 'Feijão 1 kg' })
     await u.click(within(feijao).getByRole('button', { name: 'Não tenho' }))
+    await u.type(screen.getByLabelText('Pedido mínimo (R$)'), '500')
+    await u.type(screen.getByLabelText('Frete (R$)'), '0')
     await u.click(screen.getByLabelText('Pendente de confirmação'))
     await u.click(screen.getByRole('button', { name: /Enviar proposta/ }))
 
@@ -68,9 +71,9 @@ describe('página do vendedor', () => {
     const [, args] = rpc.mock.calls.find((c) => c[0] === 'vendedor_enviar')!
     expect(args.p_token).toBe(TOKEN)
     expect(args.p_dados).toMatchObject({
-      cotacao_versao: 2, vendedor_nome: 'João', entrega_prevista: null,
+      cotacao_versao: 2, vendedor_nome: 'João', entrega_prevista: null, pedido_minimo_centavos: 50000, frete_centavos: 0,
       itens: [
-        { item_id: '11111111-1111-4111-8111-111111111111', disponivel: true, marca: 'Marca X', unidades_por_embalagem: 6, preco_embalagem_centavos: 15000 },
+        { item_id: '11111111-1111-4111-8111-111111111111', disponivel: true, marca: 'Marca X', unidades_por_embalagem: 6, preco_embalagem_centavos: 15000, estoque_unidades: 240 },
         { item_id: '22222222-2222-4222-8222-222222222222', disponivel: false },
       ],
     })
@@ -108,6 +111,31 @@ describe('página do vendedor', () => {
     expect(await screen.findByText(/O prazo de resposta terminou/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Enviar proposta/ })).not.toBeInTheDocument()
     expect(screen.getAllByRole('button', { name: 'Tenho' })[0]).toBeDisabled()
+  })
+
+  it('vendedor confirma o pedido informando a entrega', async () => {
+    const pedido = {
+      id: '99999999-9999-4999-8999-999999999999', numero: 12, status: 'emitido', criado_em: '2026-12-05T12:00:00Z',
+      mercadoria_centavos: 600000, frete_centavos: 2000, total_centavos: 602000, pagamento: '28 dias', entrega_prevista: null,
+      observacoes: null, respondido_em: null, resposta_vendedor: null, cancelado_em: null, motivo_cancelamento: null,
+      itens: [{ descricao: 'Arroz 5 kg', unidade: 'un', marca: 'Marca X', unidades_por_embalagem: 6, embalagens: 40, unidades: 240, preco_embalagem_centavos: 15000, subtotal_centavos: 600000, entrega_prevista: null }],
+    }
+    rpc.mockImplementation((nome: string) => Promise.resolve(
+      nome === 'vendedor_abrir' ? { data: convite(), error: null }
+        : nome === 'vendedor_pedidos' ? { data: [pedido], error: null }
+          : { data: null, error: null }))
+    const u = userEvent.setup()
+    abrir()
+    expect(await screen.findByText('Pedido nº 12')).toBeInTheDocument()
+    expect(screen.getByText(/40 emb\. × 6 = 240/)).toBeInTheDocument()
+    await u.click(screen.getByRole('button', { name: /Confirmar pedido/ }))
+    expect(await screen.findByText('Informe a data prevista de entrega.')).toBeInTheDocument()
+    const amanha = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10)
+    await u.type(screen.getByLabelText('Data de entrega'), amanha)
+    await u.click(screen.getByRole('button', { name: /Confirmar pedido/ }))
+    await waitFor(() => expect(rpc).toHaveBeenCalledWith('vendedor_responder_pedido', expect.objectContaining({
+      p_token: TOKEN, p_pedido: pedido.id, p_aceitar: true, p_nome: 'João', p_entrega: amanha,
+    })))
   })
 
   it('link inválido mostra orientação, sem dados', async () => {
