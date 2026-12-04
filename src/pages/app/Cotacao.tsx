@@ -9,6 +9,7 @@ import { mensagemErro } from '../../lib/erros'
 import { dataBr, formatarNoFuso, hojeNoFuso, localParaUtc, utcParaLocal } from '../../lib/fuso'
 import { corresponder, type LinhaValidada, type ProdutoExistente } from '../../lib/importacao/mapeamento'
 import { supabase } from '../../lib/supabase'
+import { ConvitesPropostas } from './CotacaoPropostas'
 import { SeloStatus } from './Cotacoes'
 import type { Fornecedor } from './Fornecedores'
 import { usePodeComprar } from './Produtos'
@@ -99,7 +100,7 @@ export function Cotacao() {
     if (!c) return
     if (!window.confirm(
       `Abrir a cotação nº ${c.numero}?\n\nDepois de aberta, itens e destinatários ficam congelados. Quantidades, "preciso receber até" e prorrogação do prazo ` +
-      'continuam possíveis, sempre com nova versão registrada.\n\nO envio dos links aos vendedores chega na próxima etapa do sistema.',
+      'continuam possíveis, sempre com nova versão registrada.\n\nDepois de abrir, gere o link de cada vendedor em "Links para os vendedores".',
     )) return
     await executar(supabase.rpc('abrir_cotacao', { p_cotacao: c.id }), 'Cotação aberta. Itens e destinatários estão congelados; mudanças agora geram versão.')
   }
@@ -153,6 +154,9 @@ export function Cotacao() {
       )}
       <Itens c={c} itens={itens} editavel={editavel} andamento={andamento && pode} executar={executar} onImportar={() => setImportando(true)} />
       <Destinatarios c={c} carteira={carteira} dest={dest} editavel={editavel} executar={executar} />
+      {!rascunho && (
+        <ConvitesPropostas c={c} itens={itens} carteira={carteira} dest={dest} pode={pode} comprador={emp?.nome_fantasia || emp?.razao_social || 'Comprador'} />
+      )}
 
       {editavel && (
         <section className="cartao" aria-labelledby="t-abrir">
@@ -164,7 +168,7 @@ export function Cotacao() {
           )}
           <p className="fraco pequeno">
             Ao abrir, a lista e os destinatários ficam congelados e cada mudança posterior gera uma versão no histórico.
-            Os links privados para os vendedores responderem chegam na próxima etapa do sistema.
+            Depois de abrir, você gera um link privado para cada vendedor e envia por WhatsApp, e-mail ou copiando.
           </p>
           <button className="btn" disabled={pendencias.length > 0} onClick={() => void abrir()}><Send size={18} aria-hidden="true" /> Abrir cotação</button>
         </section>
@@ -282,7 +286,7 @@ function Datas({ c, editavel, andamento, executar }: { c: Cot; editavel: boolean
           <p className="fraco pequeno">
             Cada vendedor informa na proposta (por pedido ou por item), ou marca como “pendente de confirmação”. O sistema nunca inventa essa data.
           </p>
-          <p className="fraco pequeno" style={{ margin: 0 }}>Aparece no mapa quando as propostas chegarem.</p>
+          <p className="fraco pequeno" style={{ margin: 0 }}>Aparece em “Propostas recebidas” quando os vendedores responderem.</p>
         </div>
       </div>
       {andamento && (

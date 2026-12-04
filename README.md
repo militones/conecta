@@ -55,8 +55,28 @@ como backend. Regras de permissão rodam **no banco** (RLS + funções), nunca s
 | Duplicar/repetir e cancelar (com motivo depois de aberta) | Implementado |
 | Comprador restrito à filial só vê e cria cotações da própria filial | Implementado |
 | Testes de acesso cruzado da Etapa 3 (`supabase/tests/rls_cotacoes.sql`) | 43/43 aprovados no banco |
-| Convites com link aos vendedores, resposta mobile, notificações | Etapa 4 |
+| Convites com link aos vendedores, resposta mobile, notificações | Etapa 4 (abaixo) |
 | Importação de PDF, foto, áudio, leitor de código de barras | Fase posterior |
+
+## Situação — Etapa 4 (Links aos vendedores, propostas, avisos)
+
+| Item | Estado |
+|---|---|
+| Link privado por fornecedor, **sem login** do vendedor: segredo aleatório, banco guarda só o hash, aparece uma única vez | Implementado |
+| Gerar novo link invalida o anterior; revogar a qualquer momento; proposta já enviada continua valendo | Implementado |
+| Envio pelo próprio comprador: copiar, WhatsApp (mensagem pronta, telefone da carteira) e e-mail | Implementado — sem servidor de e-mail |
+| Página de resposta para celular: tenho/não tenho por item, embalagem, preço da embalagem, estoque, marca (lista fechada se obrigatória), entrega por item | Implementado |
+| Condições do pedido: mínimo, frete, pagamento, validade e **data prevista de entrega ou "pendente de confirmação"** (data 3) | Implementado |
+| Campo vazio = "não informado" (nunca vira zero, grátis ou ilimitado); item sem resposta = pendente | Implementado |
+| Rascunho guardado no aparelho do vendedor; reenvio até o prazo (cada envio vira versão imutável) | Implementado |
+| Vendedor pode recusar ("não vou cotar") com motivo | Implementado |
+| Proposta presa à versão da cotação: se o comprador muda quantidade, o envio antigo é recusado e o vendedor vê o que mudou | Implementado — conferido no servidor |
+| Depois do prazo ou cancelada: link só para leitura (até 30 dias), sem envio | Implementado |
+| Vendedor nunca vê concorrentes, outros preços, ids internos nem motivos internos do comprador | Implementado — testado no banco |
+| Comprador: situação de cada link (abriu? quantas vezes?), situação da proposta, comparativo de preço por unidade com mínimo, frete, pagamento, entrega e validade | Implementado |
+| Avisos no sino (vendedor abriu, enviou, atualizou, recusou) para proprietários e compradores da filial | Implementado — atualiza a cada minuto |
+| Testes de acesso da Etapa 4 (`supabase/tests/rls_propostas.sql`) | Script pronto — **rodar no Supabase** |
+| Mapa de compras com as propostas reais e pedidos | Próxima etapa |
 
 ## Rodar no computador
 1. `npm install`
@@ -69,7 +89,7 @@ Comandos: `npm test` (testes), `npm run typecheck`, `npm run lint`, `npm run bui
 As mudanças do banco ficam em `supabase/migrations/` e são aplicadas **em ordem, uma vez cada**:
 SQL Editor → cole o arquivo → Run.
 
-Depois de cada migration, rode o teste correspondente em `supabase/tests/` (`rls_fundacao.sql`, `rls_cotacoes.sql`)
+Depois de cada migration, rode o teste correspondente em `supabase/tests/` (`rls_fundacao.sql`, `rls_cotacoes.sql`, `rls_propostas.sql`)
 no SQL Editor: todas as linhas devem sair com `ok = true`. Os scripts criam usuários e empresas de teste e apagam tudo no final.
 
 Dados de demonstração (opcionais, fictícios): `supabase/seed/demo_empresa.sql` e depois `supabase/seed/demo_cotacao.sql`.

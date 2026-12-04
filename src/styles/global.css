@@ -350,3 +350,54 @@ fieldset.campo { border: 0; padding: 0; }
 .data-bloco { border: 1px solid var(--borda); border-radius: 12px; padding: 12px 14px; }
 .data-bloco input, .data-bloco select { max-width: 100%; }
 h2 svg { vertical-align: -3px; }
+
+/* ---------- Etapa 4: página do vendedor, convites, propostas, avisos ---------- */
+.responder { max-width: 760px; margin: 0 auto; padding: 16px 0 120px; }
+.responder h1 { font-size: 1.35rem; line-height: 1.25; }
+fieldset.sem-borda { border: 0; padding: 0; margin: 1rem 0 0; min-width: 0; }
+fieldset.sem-borda:disabled { opacity: .85; }
+.prazos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; margin: 0; }
+.prazos dt { font-size: .85rem; color: var(--texto-2); }
+.prazos dd { margin: 0; }
+@media (max-width: 560px) { .prazos { grid-template-columns: 1fr; } }
+.alternar { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.alternar > button:not(.btn-link) {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--borda); background: var(--superficie); color: var(--texto); font: inherit; font-weight: 600; cursor: pointer;
+}
+.alternar > button[aria-pressed='true'] { background: var(--destaque); border-color: var(--destaque); color: var(--destaque-texto); }
+.itens-vendedor { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.item-vendedor { border: 1px solid var(--borda); border-left-width: 4px; border-radius: 10px; padding: 12px; }
+.item-vendedor.tem { border-left-color: var(--verde); }
+.item-vendedor.nao-tem { border-left-color: var(--texto-2); background: var(--superficie-2); }
+.item-vendedor .qtd { text-align: right; white-space: nowrap; }
+.grade-campos { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 12px; margin-top: .75rem; }
+.grade-campos .campo { margin-bottom: .75rem; }
+.grade-campos .calculo, .grade-campos .mais { grid-column: 1 / -1; margin: 0 0 .5rem; }
+@media (max-width: 420px) { .grade-campos { grid-template-columns: 1fr; } }
+.erros-item { list-style: none; margin: .5rem 0 0; padding: 0; color: var(--erro-texto); font-size: .875rem; display: grid; gap: 2px; }
+.erros-item li { display: flex; gap: 6px; align-items: center; }
+.rodape-envio {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: flex; gap: 12px; align-items: center; justify-content: space-between;
+  padding: 10px max(16px, calc((100vw - 760px) / 2)); background: var(--superficie); border-top: 1px solid var(--borda);
+  box-shadow: 0 -4px 16px rgb(11 19 43 / 8%); padding-bottom: max(10px, env(safe-area-inset-bottom));
+}
+.convites { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.convites > li { border: 1px solid var(--borda); border-radius: 10px; padding: 12px; }
+.link-gerado { margin-top: .75rem; padding: 10px; border-radius: 8px; background: var(--info-fundo); }
+.link-gerado input { font-family: ui-monospace, monospace; font-size: .8rem; }
+td.melhor { background: var(--sucesso-fundo); color: var(--sucesso-texto); font-weight: 700; }
+.sino { position: relative; }
+.sino > button { position: relative; }
+.sino .contador {
+  position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px;
+  background: var(--vermelho); color: #fff; font-size: .7rem; font-weight: 700; display: grid; place-items: center;
+}
+.sino .painel-avisos {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 60; width: min(360px, calc(100vw - 24px)); max-height: 70vh; overflow: auto;
+  background: var(--superficie); border: 1px solid var(--borda); border-radius: 10px; box-shadow: 0 8px 24px rgba(11, 19, 43, .18); padding: 8px;
+}
+.painel-avisos ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.painel-avisos a { display: block; padding: 8px 10px; border-radius: 8px; color: var(--texto); text-decoration: none; }
+.painel-avisos a:hover, .painel-avisos a:focus-visible { background: var(--superficie-2); }
+.painel-avisos .nao-lido { border-left: 3px solid var(--destaque); }

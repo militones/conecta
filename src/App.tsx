@@ -20,6 +20,7 @@ import { EsqueciSenha } from './pages/publico/EsqueciSenha'
 import { Landing } from './pages/publico/Landing'
 import { LayoutPublico } from './pages/publico/LayoutPublico'
 import { NovaSenha } from './pages/publico/NovaSenha'
+import { Responder } from './pages/publico/Responder'
 import { VerificarMfa } from './pages/publico/VerificarMfa'
 
 // Mapa + dados da demonstração carregados só quando usados.
@@ -93,6 +94,7 @@ export default function App() {
               <Route path="/nova-senha" element={<NovaSenha />} />
               <Route path="/mfa" element={<VerificarMfa />} />
               <Route path="/convite/:token" element={<AceitarConvite />} />
+              <Route path="/responder/:token" element={<Responder />} />
               <Route path="/app" element={<Protegido><Painel /></Protegido>} />
               <Route path="/app/empresa" element={<Protegido><Empresa /></Protegido>} />
               <Route path="/app/empresa/nova" element={<Protegido><NovaEmpresa /></Protegido>} />

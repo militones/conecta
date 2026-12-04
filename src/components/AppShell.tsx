@@ -2,6 +2,7 @@ import { Building2, ChevronsLeft, ChevronsRight, ClipboardList, Grid3x3, LayoutD
 import { useState, type ReactNode } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { sair, useAuth } from '../auth/AuthProvider'
+import { Avisos } from './Avisos'
 import { BotaoTema } from './BotaoTema'
 import { Logo } from './ui'
 
@@ -76,6 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
           <div className="direita">
             <span className="fraco pequeno esconder-celular">{perfil?.nome}</span>
+            <Avisos />
             <BotaoTema />
           </div>
         </header>
