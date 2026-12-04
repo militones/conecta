@@ -70,11 +70,14 @@ export function Painel() {
       )}
 
       <div className="cartao" style={{ marginTop: '1rem' }}>
-        <h2>O que vem a seguir</h2>
-        <p className="fraco" style={{ margin: 0 }}>
-          Cotações, mapa de compras com pedido mínimo e o motor de otimização estão em desenvolvimento e aparecerão no
-          menu quando estiverem prontos e testados.
-        </p>
+        <h2>Como fazer uma compra</h2>
+        <ol className="fraco" style={{ margin: 0, paddingLeft: '1.2rem' }}>
+          <li>Cadastre <Link to="/app/produtos">produtos</Link> e <Link to="/app/fornecedores">fornecedores</Link> (ou importe de uma planilha).</li>
+          <li>Crie uma <Link to="/app/cotacoes">cotação</Link>, escolha os fornecedores e defina o prazo de resposta.</li>
+          <li>Abra a cotação e envie o link de cada vendedor (WhatsApp, e-mail ou copiar).</li>
+          <li>Quando as propostas chegarem, abra o mapa de compras, use o simulador e emita os pedidos.</li>
+          <li>Cada fornecedor confirma o próprio pedido com a data de entrega; você é avisado no sino.</li>
+        </ol>
       </div>
     </>
   )

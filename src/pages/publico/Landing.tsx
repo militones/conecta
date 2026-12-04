@@ -47,8 +47,9 @@ export function Landing() {
       </section>
 
       <Aviso tipo="info">
-        <strong>Em desenvolvimento.</strong> Nesta fase estão disponíveis cadastro, login seguro (com verificação em duas
-        etapas), empresas, filiais e equipe. Cotações, comparativo e motor de otimização chegam nas próximas etapas.
+        <strong>Em fase de piloto.</strong> Já funcionam: cadastro e login seguro (com verificação em duas etapas), empresas,
+        filiais e equipe, catálogo e carteira privada, cotações, resposta do vendedor pelo celular, mapa de compras com
+        motor de otimização e pedidos. Ainda pendentes: verificação oficial de CNPJ e envio automático de e-mails.
       </Aviso>
 
       <section className="secao" aria-labelledby="beneficios">
